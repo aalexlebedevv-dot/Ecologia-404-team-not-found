@@ -36,7 +36,12 @@ def documents_list(
     if request.headers.get("HX-Request"):
         return templates.TemplateResponse("documents/partials/list.html", context)
 
-    return templates.TemplateResponse("documents/index.html", context)
+
+    return templates.TemplateResponse(
+    request=request,
+    name="documents/index.html",
+    context=context,
+)
 
 
 @router.get("/{doc_id}", response_class=HTMLResponse)

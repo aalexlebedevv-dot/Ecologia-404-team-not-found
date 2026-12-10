@@ -25,13 +25,20 @@ def search_page(
     results = search_all(db, query=q, limit_per_group=limit)
 
     context = {
-        "request": request,
         "current_user": current_user,
         "q": q,
         "results": results,
     }
 
     if is_htmx:
-        return templates.TemplateResponse("search/partials/modal_results.html", context)
+        return templates.TemplateResponse(
+            request=request,
+            name="search/partials/modal_results.html",
+            context=context,
+        )
 
-    return templates.TemplateResponse("search/index.html", context)
+    return templates.TemplateResponse(
+        request=request,
+        name="search/index.html",
+        context=context,
+    )

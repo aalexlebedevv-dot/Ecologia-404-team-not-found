@@ -19,8 +19,9 @@ def dashboard_page(
 ):
     data = get_dashboard_data(db)
     return templates.TemplateResponse(
-        "dashboard/index.html",
-        {
+        request=request,
+        name="dashboard/index.html",
+        context={
             "request": request,
             "current_user": current_user,
             **data,

@@ -15,6 +15,7 @@ from app.services.favorites import (
 router = APIRouter(prefix="/favorites", tags=["favorites"])
 templates = Jinja2Templates(directory="app/templates")
 
+
 @router.get("", response_class=HTMLResponse)
 def favorites_page(
     request: Request,
@@ -23,13 +24,14 @@ def favorites_page(
 ):
     grouped = get_user_favorites_grouped(db, current_user.id)
     return templates.TemplateResponse(
-        "favorites/index.html",
-        {
-            "request": request,
+        request=request,
+        name="favorites/index.html",
+        context={
             "current_user": current_user,
             "favorites": grouped,
         },
     )
+
 
 @router.post("/toggle/{target_type}/{target_id}", response_class=HTMLResponse)
 def favorite_toggle_htmx(
@@ -44,9 +46,9 @@ def favorite_toggle_htmx(
 
     is_fav = toggle_favorite(db, current_user.id, target_type, target_id)
     return templates.TemplateResponse(
-        "favorites/partials/star_button.html",
-        {
-            "request": request,
+        request=request,
+        name="favorites/partials/star_button.html",
+        context={
             "target_type": target_type,
             "target_id": target_id,
             "is_favorite": is_fav,

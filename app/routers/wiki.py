@@ -31,16 +31,23 @@ def wiki_list(
     categories = get_wiki_categories(db)
     articles = get_articles(db, category_id=category_id)
     context = {
-        "request": request,
         "current_user": current_user,
         "categories": categories,
         "articles": articles,
         "selected_category_id": category_id,
     }
     if request.headers.get("HX-Request"):
-        return templates.TemplateResponse("wiki/partials/list.html", context)
+        return templates.TemplateResponse(
+            request=request,
+            name="wiki/partials/list.html",
+            context=context,
+        )
 
-    return templates.TemplateResponse("wiki/index.html", context)
+    return templates.TemplateResponse(
+        request=request,
+        name="wiki/index.html",
+        context=context,
+    )
 
 
 @router.get("/new", response_class=HTMLResponse)
@@ -51,9 +58,9 @@ def wiki_new_form(
 ):
     categories = get_wiki_categories(db)
     return templates.TemplateResponse(
-        "wiki/form.html",
-        {
-            "request": request,
+        request=request,
+        name="wiki/form.html",
+        context={
             "current_user": current_user,
             "categories": categories,
             "article": None,
@@ -92,9 +99,9 @@ def wiki_detail(
 
     body_html = render_markdown_safe(article.body_md)
     return templates.TemplateResponse(
-        "wiki/detail.html",
-        {
-            "request": request,
+        request=request,
+        name="wiki/detail.html",
+        context={
             "current_user": current_user,
             "article": article,
             "body_html": body_html,
@@ -115,9 +122,9 @@ def wiki_edit_form(
 
     categories = get_wiki_categories(db)
     return templates.TemplateResponse(
-        "wiki/form.html",
-        {
-            "request": request,
+        request=request,
+        name="wiki/form.html",
+        context={
             "current_user": current_user,
             "categories": categories,
             "article": article,
@@ -185,15 +192,15 @@ def wiki_history(
         )
 
     return templates.TemplateResponse(
-        "wiki/history.html",
-        {
-            "request": request,
+        request=request,
+        name="wiki/history.html",
+        context={
             "current_user": current_user,
             "article": article,
             "revisions": revisions,
+            "diff_table": diff_table,
             "old_id": old_id,
             "new_id": new_id,
-            "diff_table": diff_table,
         },
     )
 

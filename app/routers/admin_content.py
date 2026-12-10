@@ -24,6 +24,7 @@ from app.services.wiki import get_wiki_categories
 router = APIRouter(prefix="/admin", tags=["admin-content"])
 templates = Jinja2Templates(directory="app/templates")
 
+
 @router.get("/content", response_class=HTMLResponse)
 def admin_content_page(
     request: Request,
@@ -31,15 +32,17 @@ def admin_content_page(
     current_user: Employee = Depends(require_admin),
 ):
     return templates.TemplateResponse(
-        "admin/content.html",
-        {
+        request=request,
+        name="admin/content.html",
+        context={
             "request": request,
             "current_user": current_user,
-            "documents": get_documents(db),
             "doc_categories": get_document_categories(db),
+            "documents": get_documents(db),
             "wiki_categories": get_wiki_categories(db),
         },
     )
+
 
 @router.get("/documents/new", response_class=HTMLResponse)
 def admin_doc_new_form(
@@ -48,14 +51,15 @@ def admin_doc_new_form(
     current_user: Employee = Depends(require_admin),
 ):
     return templates.TemplateResponse(
-        "admin/document_form.html",
-        {
-            "request": request,
+        request=request,
+        name="admin/document_form.html",
+        context={
             "current_user": current_user,
             "categories": get_document_categories(db),
             "doc": None,
         },
     )
+
 
 @router.post("/documents/new")
 async def admin_doc_create(
@@ -82,6 +86,8 @@ async def admin_doc_create(
         file_path=file_path,
     )
     return RedirectResponse(url="/admin/content", status_code=303)
+
+
 @router.get("/documents/{doc_id}/edit", response_class=HTMLResponse)
 def admin_doc_edit_form(
     doc_id: int,
@@ -94,9 +100,9 @@ def admin_doc_edit_form(
         raise HTTPException(status_code=404, detail="Документ не найден")
 
     return templates.TemplateResponse(
-        "admin/document_form.html",
-        {
-            "request": request,
+        request=request,
+        name="admin/document_form.html",
+        context={
             "current_user": current_user,
             "categories": get_document_categories(db),
             "doc": doc,
