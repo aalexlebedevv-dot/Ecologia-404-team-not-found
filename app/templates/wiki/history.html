@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}История версий: {{ article.title }} — Wiki ЭкоПорт{% endblock %}
+
+{% block content %}
+<!-- Минимальные стили для таблицы сравнения difflib.HtmlDiff -->
+<style>
+    table.diff {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 13px;
+    }
+    table.diff th {
+        background-color: #f3f4f6;
+        padding: 6px 10px;
+        border: 1px solid #e5e7eb;
+        text-align: left;
+    }
+    table.diff td {
+        padding: 3px 8px;
+        border: 1px solid #e5e7eb;
+        vertical-align: top;
+        white-space: pre-wrap;
+    }
+    .diff_header { background-color: #f9fafb; color: #6b7280; text-align: right; width: 40px; }
+    .diff_next { background-color: #f3f4f6; width: 20px; }
+    .diff_add { background-color: #dcfce7; }
+    .diff_chg { background-color: #fef9c3; }
+    .diff_sub { background-color: #fee2e2; }
+</style>
+
+<div class="max-w-6xl mx-auto">
+    <div class="mb-4">
+        <a href="/wiki/{{ article.id }}" class="inline-flex items-center text-sm text-gray-600 hover:text-emerald-600 transition">
+            ← Вернуться к статье «{{ article.title }}»
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm mb-6">
+        <h1 class="text-2xl font-bold text-gray-900 mb-1">История изменений</h1>
+        <p class="text-sm text-gray-600 mb-6">Статья: <span class="font-medium text-gray-900">{{ article.title }}</span></p>
+
+        <!-- Сравнение двух версий (дифф) -->
+        {% if revisions|length >= 2 %}
+        <div class="mb-8 p-4 bg-gray-50 rounded-xl border border-gray-200">
+            <h2 class="text-base font-semibold text-gray-900 mb-3">Сравнение версий (Diff)</h2>
+
+            <form method="get" action="/wiki/{{ article.id }}/history" class="flex flex-wrap items-end gap-3 mb-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Старая версия (Было)</label>
+                    <select name="old_id" class="px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg">
+                        {% for rev in revisions %}
+                        <option value="{{ rev.id }}" {% if old_id == rev.id %}selected{% endif %}>
+                            Версия #{{ rev.id }} — {{ rev.created_at.strftime('%d.%m.%Y %H:%M') }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Новая версия (Стало)</label>
+                    <select name="new_id" class="px-3 py-1.5 text-sm bg-white border border-gray-300 rounded-lg">
+                        {% for rev in revisions %}
+                        <option value="{{ rev.id }}" {% if new_id == rev.id %}selected{% endif %}>
+                            Версия #{{ rev.id }} — {{ rev.created_at.strftime('%d.%m.%Y %H:%M') }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit"
+                        class="px-4 py-1.5 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition cursor-pointer">
+                    Сравнить
+                </button>
+            </form>
+
+            {% if diff_table %}
+            <div class="overflow-x-auto bg-white rounded-lg border border-gray-200">
+                {{ diff_table | safe }}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Список всех сохранённых версий -->
+        <h2 class="text-base font-semibold text-gray-900 mb-3">Все сохранённые ревизии ({{ revisions|length }})</h2>
+        <div class="divide-y divide-gray-200 border border-gray-200 rounded-xl overflow-hidden">
+            {% for rev in revisions %}
+            <div class="p-4 bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-gray-900 text-sm">Версия #{{ rev.id }}</span>
+                        {% if loop.first %}
+                        <span class="px-2 py-0.5 text-xs font-medium bg-emerald-100 text-emerald-800 rounded">Текущая</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">
+                        Автор: {{ rev.author.full_name if rev.author else 'Администратор' }} •
+                        Дата: {{ rev.created_at.strftime('%d.%m.%Y %H:%M') }}
+                    </p>
+                </div>
+
+                {% if current_user.role == 'admin' and not loop.first %}
+                <form method="post" action="/wiki/{{ article.id }}/rollback/{{ rev.id }}"
+                      onsubmit="return confirm('Откатить статью к версии #{{ rev.id }}?');">
+                    <button type="submit"
+                            class="px-3.5 py-1.5 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition cursor-pointer">
+                        ↩ Откатить к этой версии
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

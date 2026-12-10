@@ -1,0 +1,14 @@
+<button
+    type="button"
+    hx-post="/favorites/toggle/{{ target_type }}/{{ target_id }}"
+    hx-swap="outerHTML"
+    title="{{ 'Убрать из избранного' if is_favorite else 'Добавить в избранное' }}"
+    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-medium transition cursor-pointer
+           {% if is_favorite %}
+               bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100
+           {% else %}
+               bg-white text-gray-600 border-gray-300 hover:bg-gray-50
+           {% endif %}">
+    <span class="text-base leading-none">{{ '★' if is_favorite else '☆' }}</span>
+    <span>{{ 'В избранном' if is_favorite else 'В избранное' }}</span>
+</button>

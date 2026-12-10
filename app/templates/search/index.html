@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Поиск{% if q %}: {{ q }}{% endif %} — ЭкоПорт{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-900 mb-4">Единый поиск по порталу</h1>
+
+    <!-- Форма поиска -->
+    <form method="get" action="/search" class="flex gap-2 mb-8">
+        <input type="text"
+               name="q"
+               value="{{ q }}"
+               autofocus
+               placeholder="Введите ФИО, должность, название документа или тему Wiki..."
+               class="flex-1 px-4 py-2.5 bg-white border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <button type="submit"
+                class="px-6 py-2.5 bg-emerald-600 text-white text-sm font-medium rounded-xl hover:bg-emerald-700 transition cursor-pointer">
+            Найти
+        </button>
+    </form>
+
+    {% if not q.strip() %}
+    <div class="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-500">
+        Введите поисковый запрос, чтобы найти сотрудников, документы и статьи базы знаний.
+    </div>
+    {% elif results.total == 0 %}
+    <div class="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-500">
+        По запросу «<span class="font-semibold text-gray-800">{{ q }}</span>» ничего не найдено.
+    </div>
+    {% else %}
+    <div class="space-y-8">
+        <!-- Группа 1: Сотрудники -->
+        {% if results.employees %}
+        <section>
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">
+                Сотрудники ({{ results.employees|length }})
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {% for emp in results.employees %}
+                <a href="/employees/{{ emp.id }}"
+                   class="bg-white p-4 rounded-xl border border-gray-200 hover:border-emerald-400 transition block">
+                    <div class="font-semibold text-gray-900">{{ emp.full_name }}</div>
+                    <div class="text-sm text-gray-600 mt-0.5">{{ emp.position }}</div>
+                    {% if emp.department %}
+                    <div class="text-xs text-emerald-700 mt-1">{{ emp.department.name }}</div>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Группа 2: Документы -->
+        {% if results.documents %}
+        <section>
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">
+                Документы ({{ results.documents|length }})
+            </h2>
+            <div class="space-y-3">
+                {% for doc in results.documents %}
+                <a href="/documents/{{ doc.id }}"
+                   class="bg-white p-4 rounded-xl border border-gray-200 hover:border-emerald-400 transition block">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-gray-900">{{ doc.title }}</span>
+                        {% if doc.category %}
+                        <span class="px-2.5 py-0.5 text-xs bg-emerald-50 text-emerald-700 rounded-md shrink-0">
+                            {{ doc.category.name }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    {% if doc.description %}
+                    <p class="text-sm text-gray-600 mt-1 line-clamp-2">{{ doc.description }}</p>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Группа 3: Статьи Wiki -->
+        {% if results.articles %}
+        <section>
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">
+                База знаний Wiki ({{ results.articles|length }})
+            </h2>
+            <div class="space-y-3">
+                {% for art in results.articles %}
+                <a href="/wiki/{{ art.id }}"
+                   class="bg-white p-4 rounded-xl border border-gray-200 hover:border-emerald-400 transition block">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-gray-900">{{ art.title }}</span>
+                        {% if art.category %}
+                        <span class="px-2.5 py-0.5 text-xs bg-teal-50 text-teal-700 rounded-md shrink-0">
+                            {{ art.category.name }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

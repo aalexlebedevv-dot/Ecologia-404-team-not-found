@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }} — ЭкоПорт{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between gap-3 mb-4">
+        <a href="/documents" class="text-sm text-gray-600 hover:text-emerald-600">← Назад к документам</a>
+
+        <!-- Вот она, кнопка-звёздочка -->
+        {% set target_type = "document" %}
+        {% set target_id = doc.id %}
+        {% include "favorites/partials/star_button.html" %}
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+        <div class="flex justify-between text-xs text-gray-500 mb-3">
+            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded">
+                {{ doc.category.name if doc.category else "Без категории" }}
+            </span>
+            <span>👁 Просмотров: {{ doc.views }}</span>
+        </div>
+
+        <h1 class="text-2xl font-bold text-gray-900 mb-3">{{ doc.title }}</h1>
+
+        {% if doc.description %}
+        <p class="text-gray-600 mb-4 pb-4 border-b">{{ doc.description }}</p>
+        {% endif %}
+
+        {% if doc.file_path %}
+        <div class="mb-4 p-3 bg-gray-50 rounded-lg border flex justify-between items-center">
+            <span class="text-sm">📎 Файл документа</span>
+            <a href="{{ doc.file_path }}" download class="px-3 py-1.5 bg-emerald-600 text-white text-sm rounded-lg">Скачать</a>
+        </div>
+        {% endif %}
+
+        <div class="whitespace-pre-line text-gray-800 bg-gray-50 p-4 rounded-lg border">
+            {{ doc.content_text or "Текст отсутствует." }}
+        </div>
+    </div>
+</div>
+{% endblock %}

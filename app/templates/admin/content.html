@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Управление контентом — Админка ЭкоПорт{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Управление контентом (Админка)</h1>
+            <p class="text-sm text-gray-600 mt-1">Документы, категории каталога и разделы базы знаний Wiki</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="/wiki/new"
+               class="px-4 py-2 bg-teal-600 text-white text-sm font-medium rounded-lg hover:bg-teal-700 transition">
+                + Статья Wiki
+            </a>
+            <a href="/admin/documents/new"
+               class="px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition">
+                + Документ
+            </a>
+        </div>
+    </div>
+
+    <!-- Блок 1: Категории документов и Категории Wiki (в две колонки) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Категории документов -->
+        <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+            <h2 class="text-base font-bold text-gray-900 mb-4">Категории документов</h2>
+
+            <form method="post" action="/admin/doc-categories" class="flex gap-2 mb-4">
+                <input type="text"
+                       name="name"
+                       required
+                       placeholder="Новая категория документов..."
+                       class="flex-1 px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <button type="submit"
+                        class="px-3.5 py-1.5 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 cursor-pointer">
+                    Добавить
+                </button>
+            </form>
+
+            <div class="divide-y divide-gray-100">
+                {% for cat in doc_categories %}
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                    <form method="post" action="/admin/doc-categories/{{ cat.id }}/edit" class="flex-1 flex gap-2">
+                        <input type="text"
+                               name="name"
+                               value="{{ cat.name }}"
+                               required
+                               class="flex-1 px-2.5 py-1 text-sm border border-gray-200 rounded focus:border-emerald-500 focus:outline-none">
+                        <button type="submit"
+                                class="px-2.5 py-1 text-xs font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200 cursor-pointer">
+                            Сохранить
+                        </button>
+                    </form>
+
+                    <form method="post" action="/admin/doc-categories/{{ cat.id }}/delete"
+                          onsubmit="return confirm('Удалить категорию «{{ cat.name }}»?');">
+                        <button type="submit"
+                                class="px-2.5 py-1 text-xs font-medium text-red-600 bg-red-50 rounded hover:bg-red-100 cursor-pointer">
+                            Удалить
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Категории Wiki -->
+        <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+            <h2 class="text-base font-bold text-gray-900 mb-4">Категории базы знаний (Wiki)</h2>
+
+            <form method="post" action="/admin/wiki-categories" class="flex gap-2 mb-4">
+                <input type="text"
+                       name="name"
+                       required
+                       placeholder="Новый раздел Wiki..."
+                       class="flex-1 px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <button type="submit"
+                        class="px-3.5 py-1.5 bg-teal-600 text-white text-sm font-medium rounded-lg hover:bg-teal-700 cursor-pointer">
+                    Добавить
+                </button>
+            </form>
+
+            <div class="divide-y divide-gray-100">
+                {% for cat in wiki_categories %}
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                    <form method="post" action="/admin/wiki-categories/{{ cat.id }}/edit" class="flex-1 flex gap-2">
+                        <input type="text"
+                               name="name"
+                               value="{{ cat.name }}"
+                               required
+                               class="flex-1 px-2.5 py-1 text-sm border border-gray-200 rounded focus:border-teal-500 focus:outline-none">
+                        <button type="submit"
+                                class="px-2.5 py-1 text-xs font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200 cursor-pointer">
+                            Сохранить
+                        </button>
+                    </form>
+
+                    <form method="post" action="/admin/wiki-categories/{{ cat.id }}/delete"
+                          onsubmit="return confirm('Удалить раздел Wiki «{{ cat.name }}»?');">
+                        <button type="submit"
+                                class="px-2.5 py-1 text-xs font-medium text-red-600 bg-red-50 rounded hover:bg-red-100 cursor-pointer">
+                            Удалить
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Блок 2: Таблица всех документов -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+            <h2 class="text-base font-bold text-gray-900">Все документы ({{ documents|length }})</h2>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-gray-50 text-xs uppercase text-gray-500 border-b border-gray-200">
+                    <tr>
+                        <th class="px-5 py-3">Название</th>
+                        <th class="px-5 py-3">Категория</th>
+                        <th class="px-5 py-3">Просмотры</th>
+                        <th class="px-5 py-3 text-right">Действия</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for doc in documents %}
+                    <tr class="hover:bg-gray-50/60">
+                        <td class="px-5 py-3 font-medium text-gray-900">
+                            <a href="/documents/{{ doc.id }}" class="hover:text-emerald-600">{{ doc.title }}</a>
+                        </td>
+                        <td class="px-5 py-3 text-gray-600">
+                            {{ doc.category.name if doc.category else "—" }}
+                        </td>
+                        <td class="px-5 py-3 text-gray-500">{{ doc.views }}</td>
+                        <td class="px-5 py-3 text-right">
+                            <div class="inline-flex items-center gap-2">
+                                <a href="/admin/documents/{{ doc.id }}/edit"
+                                   class="px-2.5 py-1 text-xs font-medium text-emerald-700 bg-emerald-50 rounded hover:bg-emerald-100">
+                                    Редактировать
+                                </a>
+                                <form method="post" action="/admin/documents/{{ doc.id }}/delete"
+                                      onsubmit="return confirm('Удалить документ «{{ doc.title }}»?');">
+                                    <button type="submit"
+                                            class="px-2.5 py-1 text-xs font-medium text-red-600 bg-red-50 rounded hover:bg-red-100 cursor-pointer">
+                                        Удалить
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

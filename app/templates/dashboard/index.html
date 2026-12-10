@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Главная — ЭкоПорт АО «Экология»{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+    <!-- Приветственный баннер + Эко-счётчик -->
+    <div class="bg-gradient-to-r from-emerald-700 to-teal-600 rounded-2xl p-6 sm:p-8 text-white shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div>
+            <p class="text-emerald-100 text-sm mb-1">Корпоративный портал АО «Экология»</p>
+            <h1 class="text-2xl sm:text-3xl font-bold">
+                Добро пожаловать, {{ current_user.full_name.split()[1] if current_user.full_name.split()|length > 1 else current_user.full_name }}!
+            </h1>
+            <p class="text-emerald-50 text-sm mt-2 max-w-xl">
+                Используйте безбумажный документооборот, базу знаний и единый поиск (<kbd class="px-1.5 py-0.5 bg-emerald-800/60 rounded text-xs">Ctrl + K</kbd>).
+            </p>
+        </div>
+
+        <!-- Эко-счётчик -->
+        <div class="bg-white/15 backdrop-blur-xs border border-white/20 rounded-xl p-4 sm:p-5 shrink-0">
+            <div class="text-xs uppercase tracking-wider text-emerald-100 font-semibold mb-1">
+                🌿 Эко-счётчик портала
+            </div>
+            <div class="text-2xl sm:text-3xl font-bold">
+                ~{{ saved_sheets }} листов
+            </div>
+            <p class="text-xs text-emerald-100 mt-1">
+                бумаги сэкономлено (просмотрено {{ total_views }} док. онлайн)
+            </p>
+        </div>
+    </div>
+
+    <!-- Быстрые ссылки на разделы -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <a href="/documents" class="bg-white p-4 rounded-xl border border-gray-200 hover:border-emerald-400 hover:shadow-xs transition">
+            <div class="text-2xl mb-2">📄</div>
+            <div class="font-semibold text-gray-900 text-sm sm:text-base">Документы</div>
+            <div class="text-xs text-gray-500 mt-0.5">Приказы и бланки</div>
+        </a>
+
+        <a href="/wiki" class="bg-white p-4 rounded-xl border border-gray-200 hover:border-emerald-400 hover:shadow-xs transition">
+            <div class="text-2xl mb-2">📚</div>
+            <div class="font-semibold text-gray-900 text-sm sm:text-base">База знаний</div>
+            <div class="text-xs text-gray-500 mt-0.5">Регламенты и FAQ</div>
+        </a>
+
+        <a href="/employees" class="bg-white p-4 rounded-xl border border-gray-200 hover:border-emerald-400 hover:shadow-xs transition">
+            <div class="text-2xl mb-2">👥</div>
+            <div class="font-semibold text-gray-900 text-sm sm:text-base">Сотрудники</div>
+            <div class="text-xs text-gray-500 mt-0.5">Контакты отделов</div>
+        </a>
+
+        <a href="/vacations" class="bg-white p-4 rounded-xl border border-gray-200 hover:border-emerald-400 hover:shadow-xs transition">
+            <div class="text-2xl mb-2">🌴</div>
+            <div class="font-semibold text-gray-900 text-sm sm:text-base">Отпуска</div>
+            <div class="text-xs text-gray-500 mt-0.5">График и заявки</div>
+        </a>
+    </div>
+
+    <!-- Три виджета: Дни рождения, Сейчас в отпуске, Последние статьи Wiki -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Виджет 1: Дни рождения на этой неделе -->
+        <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+            <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span>🎂</span> Дни рождения на этой неделе
+            </h2>
+
+            {% if birthdays %}
+            <div class="space-y-3">
+                {% for emp in birthdays %}
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-100 last:border-0 last:pb-0">
+                    <div>
+                        <a href="/employees/{{ emp.id }}" class="text-sm font-medium text-gray-900 hover:text-emerald-600">
+                            {{ emp.full_name }}
+                        </a>
+                        <div class="text-xs text-gray-500">{{ emp.department.name if emp.department else emp.position }}</div>
+                    </div>
+                    <span class="px-2 py-0.5 text-xs font-semibold bg-amber-50 text-amber-700 rounded shrink-0">
+                        {{ emp.birth_date.strftime('%d.%m') }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-sm text-gray-400">На ближайших 7 дней дней рождения нет.</p>
+            {% endif %}
+        </div>
+
+        <!-- Виджет 2: Сейчас в отпуске -->
+        <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+            <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span>✈️</span> Сейчас в отпуске
+            </h2>
+
+            {% if active_vacations %}
+            <div class="space-y-3">
+                {% for vac in active_vacations %}
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-100 last:border-0 last:pb-0">
+                    <div>
+                        <a href="/employees/{{ vac.employee.id }}" class="text-sm font-medium text-gray-900 hover:text-emerald-600">
+                            {{ vac.employee.full_name }}
+                        </a>
+                        <div class="text-xs text-gray-500">{{ vac.employee.department.name if vac.employee.department else '' }}</div>
+                    </div>
+                    <span class="px-2 py-0.5 text-xs bg-sky-50 text-sky-700 rounded shrink-0">
+                        до {{ vac.end_date.strftime('%d.%m') }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-sm text-gray-400">Все сотрудники сейчас на рабочих местах.</p>
+            {% endif %}
+        </div>
+
+        <!-- Виджет 3: Последние обновлённые статьи Wiki -->
+        <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+            <h2 class="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span>📝</span> Свежее в базе знаний
+            </h2>
+
+            {% if recent_articles %}
+            <div class="space-y-3">
+                {% for art in recent_articles %}
+                <div class="pb-2.5 border-b border-gray-100 last:border-0 last:pb-0">
+                    <a href="/wiki/{{ art.id }}" class="text-sm font-medium text-gray-900 hover:text-emerald-600 block">
+                        {{ art.title }}
+                    </a>
+                    <div class="text-xs text-gray-400 mt-0.5">
+                        {{ art.category.name if art.category else 'Wiki' }} • {{ art.updated_at.strftime('%d.%m.%Y') if art.updated_at else '' }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-sm text-gray-400">Статей пока нет.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

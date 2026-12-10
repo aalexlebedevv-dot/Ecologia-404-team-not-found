@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Избранное — ЭкоПорт{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">Избранное</h1>
+        <p class="text-sm text-gray-600 mt-1">Важные документы, статьи базы знаний (по ним приходят уведомления об обновлениях) и контакты коллег</p>
+    </div>
+
+    {% if favorites.total == 0 %}
+    <div class="bg-white rounded-xl border border-gray-200 p-10 text-center">
+        <p class="text-gray-500 text-base mb-2">У вас пока нет сохранённых материалов.</p>
+        <p class="text-sm text-gray-400">Нажимайте на звёздочку «☆ В избранное» в карточках документов, статей Wiki или коллег.</p>
+    </div>
+    {% else %}
+    <div class="space-y-8">
+        <!-- Избранные статьи Wiki -->
+        {% if favorites.articles %}
+        <section>
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">Статьи Wiki ({{ favorites.articles|length }})</h2>
+            <div class="space-y-3">
+                {% for art in favorites.articles %}
+                <div class="bg-white p-4 rounded-xl border border-gray-200 flex items-center justify-between gap-4">
+                    <a href="/wiki/{{ art.id }}" class="font-medium text-gray-900 hover:text-emerald-600 transition">
+                        {{ art.title }}
+                    </a>
+                    {% set target_type = "article" %}
+                    {% set target_id = art.id %}
+                    {% set is_favorite = True %}
+                    {% include "favorites/partials/star_button.html" %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Избранные документы -->
+        {% if favorites.documents %}
+        <section>
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">Документы ({{ favorites.documents|length }})</h2>
+            <div class="space-y-3">
+                {% for doc in favorites.documents %}
+                <div class="bg-white p-4 rounded-xl border border-gray-200 flex items-center justify-between gap-4">
+                    <a href="/documents/{{ doc.id }}" class="font-medium text-gray-900 hover:text-emerald-600 transition">
+                        {{ doc.title }}
+                    </a>
+                    {% set target_type = "document" %}
+                    {% set target_id = doc.id %}
+                    {% set is_favorite = True %}
+                    {% include "favorites/partials/star_button.html" %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Избранные сотрудники -->
+        {% if favorites.employees %}
+        <section>
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">Коллеги ({{ favorites.employees|length }})</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {% for emp in favorites.employees %}
+                <div class="bg-white p-4 rounded-xl border border-gray-200 flex items-center justify-between gap-4">
+                    <div>
+                        <a href="/employees/{{ emp.id }}" class="font-medium text-gray-900 hover:text-emerald-600 transition block">
+                            {{ emp.full_name }}
+                        </a>
+                        <span class="text-xs text-gray-500">{{ emp.position }}</span>
+                    </div>
+                    {% set target_type = "employee" %}
+                    {% set target_id = emp.id %}
+                    {% set is_favorite = True %}
+                    {% include "favorites/partials/star_button.html" %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

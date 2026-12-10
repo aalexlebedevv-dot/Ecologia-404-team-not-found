@@ -1,0 +1,114 @@
+<!-- Модальное окно быстрого поиска (Ctrl + K) -->
+<div id="search-modal"
+     class="hidden fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 px-4"
+     onclick="if (event.target === this) closeSearchModal()">
+
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
+        <!-- Поле ввода -->
+        <div class="flex items-center px-4 border-b border-gray-200">
+            <span class="text-gray-400 mr-3">🔍</span>
+            <input type="text"
+                   id="global-search-input"
+                   name="q"
+                   autocomplete="off"
+                   placeholder="Быстрый поиск по сотрудникам, документам и Wiki..."
+                   hx-get="/search"
+                   hx-trigger="keyup changed delay:250ms"
+                   hx-target="#search-modal-results"
+                   class="w-full py-3.5 text-sm sm:text-base text-gray-900 placeholder-gray-400 focus:outline-none">
+            <button type="button"
+                    onclick="closeSearchModal()"
+                    class="ml-2 px-2 py-1 text-xs text-gray-400 bg-gray-100 rounded hover:text-gray-600 cursor-pointer">
+                ESC
+            </button>
+        </div>
+
+        <!-- Сюда HTMX подгружает результаты из modal_results.html -->
+        <div id="search-modal-results">
+            <div class="p-8 text-center text-sm text-gray-400">
+                Начните вводить ФИО сотрудника, название документа или тему из Wiki...
+            </div>
+        </div>
+
+        <!-- Подсказка по клавишам внизу -->
+        <div class="px-4 py-2 bg-gray-50 border-t border-gray-100 flex items-center gap-4 text-xs text-gray-400">
+            <span><kbd class="px-1.5 py-0.5 bg-white border rounded text-gray-600">↑↓</kbd> выбор</span>
+            <span><kbd class="px-1.5 py-0.5 bg-white border rounded text-gray-600">Enter</kbd> перейти</span>
+            <span><kbd class="px-1.5 py-0.5 bg-white border rounded text-gray-600">Esc</kbd> закрыть</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedSearchIdx = -1;
+
+    function openSearchModal() {
+        const modal = document.getElementById('search-modal');
+        const input = document.getElementById('global-search-input');
+        modal.classList.remove('hidden');
+        selectedSearchIdx = -1;
+        setTimeout(() => input.focus(), 10);
+    }
+
+    function closeSearchModal() {
+        const modal = document.getElementById('search-modal');
+        modal.classList.add('hidden');
+        selectedSearchIdx = -1;
+    }
+
+    function updateSearchHighlight() {
+        const items = document.querySelectorAll('#search-modal-results .search-result-item');
+        items.forEach((el, idx) => {
+            if (idx === selectedSearchIdx) {
+                el.classList.add('bg-emerald-100', 'text-emerald-900');
+                el.scrollIntoView({ block: 'nearest' });
+            } else {
+                el.classList.remove('bg-emerald-100', 'text-emerald-900');
+            }
+        });
+    }
+
+    // Сбрасываем выделение при получении новых результатов от HTMX
+    document.body.addEventListener('htmx:afterSwap', function (e) {
+        if (e.detail.target && e.detail.target.id === 'search-modal-results') {
+            selectedSearchIdx = -1;
+        }
+    });
+
+    // Горячие клавиши Ctrl+K / Cmd+K, Esc, стрелки и Enter
+    document.addEventListener('keydown', function (e) {
+        const modal = document.getElementById('search-modal');
+        const isOpen = !modal.classList.contains('hidden');
+
+        // Открытие / закрытие по Ctrl+K или Cmd+K
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            isOpen ? closeSearchModal() : openSearchModal();
+            return;
+        }
+
+        if (!isOpen) return;
+
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeSearchModal();
+            return;
+        }
+
+        const items = document.querySelectorAll('#search-modal-results .search-result-item');
+        if (!items.length) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            selectedSearchIdx = (selectedSearchIdx + 1) % items.length;
+            updateSearchHighlight();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            selectedSearchIdx = (selectedSearchIdx - 1 + items.length) % items.length;
+            updateSearchHighlight();
+        } else if (e.key === 'Enter' && selectedSearchIdx >= 0 && items[selectedSearchIdx]) {
+            e.preventDefault();
+            window.location.href = items[selectedSearchIdx].getAttribute('href');
+        }
+    });
+</script>

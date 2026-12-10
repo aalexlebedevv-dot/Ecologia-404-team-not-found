@@ -1,0 +1,80 @@
+{% if not q.strip() %}
+<div class="p-8 text-center text-sm text-gray-400">
+    Начните вводить ФИО сотрудника, название документа или тему из Wiki...
+</div>
+{% elif results.total == 0 %}
+<div class="p-8 text-center text-sm text-gray-500">
+    По запросу «<span class="font-medium text-gray-800">{{ q }}</span>» ничего не найдено.
+</div>
+{% else %}
+<div class="max-h-96 overflow-y-auto divide-y divide-gray-100">
+    <!-- Группа 1: Сотрудники -->
+    {% if results.employees %}
+    <div class="p-2">
+        <div class="px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gray-400">
+            Сотрудники
+        </div>
+        {% for emp in results.employees %}
+        <a href="/employees/{{ emp.id }}"
+           class="search-result-item flex items-center justify-between px-3 py-2 rounded-lg text-sm text-gray-800 hover:bg-emerald-50 hover:text-emerald-800 transition">
+            <div>
+                <div class="font-medium">{{ emp.full_name }}</div>
+                <div class="text-xs text-gray-500">{{ emp.position }}{% if emp.department %} • {{ emp.department.name }}{% endif %}</div>
+            </div>
+            <span class="text-xs text-gray-400">Сотрудник →</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Группа 2: Документы -->
+    {% if results.documents %}
+    <div class="p-2">
+        <div class="px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gray-400">
+            Документы
+        </div>
+        {% for doc in results.documents %}
+        <a href="/documents/{{ doc.id }}"
+           class="search-result-item flex items-center justify-between px-3 py-2 rounded-lg text-sm text-gray-800 hover:bg-emerald-50 hover:text-emerald-800 transition">
+            <div class="pr-3">
+                <div class="font-medium">{{ doc.title }}</div>
+                {% if doc.category %}
+                <div class="text-xs text-gray-500">{{ doc.category.name }}</div>
+                {% endif %}
+            </div>
+            <span class="text-xs text-gray-400 shrink-0">Документ →</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Группа 3: Статьи Wiki -->
+    {% if results.articles %}
+    <div class="p-2">
+        <div class="px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gray-400">
+            База знаний (Wiki)
+        </div>
+        {% for art in results.articles %}
+        <a href="/wiki/{{ art.id }}"
+           class="search-result-item flex items-center justify-between px-3 py-2 rounded-lg text-sm text-gray-800 hover:bg-emerald-50 hover:text-emerald-800 transition">
+            <div class="pr-3">
+                <div class="font-medium">{{ art.title }}</div>
+                {% if art.category %}
+                <div class="text-xs text-gray-500">{{ art.category.name }}</div>
+                {% endif %}
+            </div>
+            <span class="text-xs text-gray-400 shrink-0">Wiki →</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Ссылка на полную страницу результатов -->
+<div class="px-4 py-2.5 bg-gray-50 border-t border-gray-200 flex items-center justify-between text-xs">
+    <span class="text-gray-500">Найдено совпадений: {{ results.total }}</span>
+    <a href="/search?q={{ q | urlencode }}" class="font-medium text-emerald-600 hover:text-emerald-700">
+        Открыть все на странице поиска →
+    </a>
+</div>
+{% endif %}

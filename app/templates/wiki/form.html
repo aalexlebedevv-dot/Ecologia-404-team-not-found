@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Редактирование статьи' if article else 'Новая статья' }} — Wiki ЭкоПорт{% endblock %}
+
+{% block content %}
+<!-- Подключаем стили EasyMDE через CDN -->
+<link rel="stylesheet" href="https://jsdelivr.net">
+
+<div class="max-w-4xl mx-auto">
+    <div class="mb-4">
+        <a href="{{ '/wiki/' ~ article.id if article else '/wiki' }}"
+           class="inline-flex items-center text-sm text-gray-600 hover:text-emerald-600 transition">
+            ← Отмена и возврат
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-6 sm:p-8 shadow-sm">
+        <h1 class="text-2xl font-bold text-gray-900 mb-6">
+            {{ 'Редактировать статью' if article else 'Создать новую статью в Wiki' }}
+        </h1>
+
+        <form method="post" action="{{ '/wiki/' ~ article.id ~ '/edit' if article else '/wiki/new' }}" class="space-y-5">
+            <!-- Заголовок -->
+            <div>
+                <label for="title" class="block text-sm font-medium text-gray-700 mb-1">
+                    Заголовок статьи
+                </label>
+                <input type="text"
+                       id="title"
+                       name="title"
+                       required
+                       value="{{ article.title if article else '' }}"
+                       placeholder="Например: Порядок отбора проб сточных вод"
+                       class="w-full px-3.5 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <!-- Категория -->
+            <div>
+                <label for="category_id" class="block text-sm font-medium text-gray-700 mb-1">
+                    Раздел базы знаний
+                </label>
+                <select id="category_id"
+                        name="category_id"
+                        required
+                        class="w-full px-3.5 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if article and article.category_id == cat.id %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Текст статьи в Markdown (EasyMDE) -->
+            <div>
+                <label for="body_md" class="block text-sm font-medium text-gray-700 mb-1">
+                    Содержание (Markdown)
+                </label>
+                <textarea id="body_md"
+                          name="body_md"
+                          rows="14">{{ article.body_md if article else '' }}</textarea>
+            </div>
+
+            <!-- Кнопки -->
+            <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+                <a href="{{ '/wiki/' ~ article.id if article else '/wiki' }}"
+                   class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                    Отмена
+                </a>
+                <button type="submit"
+                        class="px-5 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition cursor-pointer">
+                    Сохранить статью
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Подключаем скрипт EasyMDE и превращаем textarea в редактор -->
+<script src="https://jsdelivr.net"></script>
+<script>
+    const easyMDE = new EasyMDE({
+        element: document.getElementById('body_md'),
+        spellChecker: false,
+        placeholder: 'Пишите текст статьи с использованием заголовков, списков и выделения...',
+        status: ['lines', 'words'],
+    });
+</script>
+{% endblock %}
+
