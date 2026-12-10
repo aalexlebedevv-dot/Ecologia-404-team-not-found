@@ -8,7 +8,6 @@ app = FastAPI(title="ЭкоПорт")
 
 os.makedirs("app/static", exist_ok=True)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
-ы
 app.include_router(dashboard.router)
 app.include_router(documents.router)
 app.include_router(wiki.router)

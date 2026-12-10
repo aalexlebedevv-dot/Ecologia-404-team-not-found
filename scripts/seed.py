@@ -1,4 +1,4 @@
-    import random
+import random
 from datetime import date, datetime, timedelta
 from faker import Faker
 from passlib.context import CryptContext
