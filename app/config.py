@@ -21,3 +21,6 @@ def get_settings() -> Settings:
 
 
 settings = get_settings()
+
+SECRET_KEY = "любая-длинная-случайная-строка-abc123xyz"
+ALGORITHM = "HS256"
