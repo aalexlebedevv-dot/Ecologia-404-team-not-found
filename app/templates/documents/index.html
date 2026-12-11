@@ -3,46 +3,28 @@
 {% block title %}Документы — ЭкоПорт{% endblock %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-900">Каталог документов</h1>
-            <p class="text-sm text-gray-600 mt-1">Приказы, регламенты, шаблоны заявлений и экологическая отчётность АО «Экология»</p>
-        </div>
-        {% if current_user.role == 'admin' %}
-        <a href="/admin/documents/new"
-           class="inline-flex items-center justify-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition">
-            + Добавить документ
-        </a>
-        {% endif %}
-    </div>
+<div class="page-header">
+    <h1>Каталог документов</h1>
+    <p>Приказы, регламенты, шаблоны заявлений и экологическая отчётность АО «Экология»</p>
+    {% if current_user.role == 'admin' %}
+    <a href="/documents/new">+ Добавить документ</a>
+    {% endif %}
+</div>
 
-    <!-- Фильтр по категориям (HTMX) -->
-    <div class="flex flex-wrap gap-2 mb-6">
-        <button
-            hx-get="/documents"
-            hx-target="#documents-list"
-            hx-push-url="true"
-            class="px-3.5 py-1.5 rounded-full text-sm font-medium border transition cursor-pointer
-                   {% if not selected_category_id %}bg-emerald-600 text-white border-emerald-600{% else %}bg-white text-gray-700 border-gray-300 hover:bg-gray-50{% endif %}">
-            Все категории
-        </button>
+<div class="doc-filters" id="doc-filters">
+    <button class="doc-filter{% if not selected_category_id %} active{% endif %}"
+            hx-get="/documents" hx-target="#docs-list" hx-swap="innerHTML">
+        Все категории
+    </button>
+    {% for cat in categories %}
+    <button class="doc-filter{% if selected_category_id == cat.id %} active{% endif %}"
+            hx-get="/documents?category_id={{ cat.id }}" hx-target="#docs-list" hx-swap="innerHTML">
+        {{ cat.name }}
+    </button>
+    {% endfor %}
+</div>
 
-        {% for cat in categories %}
-        <button
-            hx-get="/documents?category_id={{ cat.id }}"
-            hx-target="#documents-list"
-            hx-push-url="true"
-            class="px-3.5 py-1.5 rounded-full text-sm font-medium border transition cursor-pointer
-                   {% if selected_category_id == cat.id %}bg-emerald-600 text-white border-emerald-600{% else %}bg-white text-gray-700 border-gray-300 hover:bg-gray-50{% endif %}">
-            {{ cat.name }}
-        </button>
-        {% endfor %}
-    </div>
-
-    <!-- Сюда HTMX подгружает список документов -->
-    <div id="documents-list">
-        {% include "documents/partials/list.html" %}
-    </div>
+<div id="docs-list">
+    {% include "documents/partials/list.html" %}
 </div>
 {% endblock %}

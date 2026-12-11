@@ -26,22 +26,25 @@ def documents_list(
     categories = get_document_categories(db)
     documents = get_documents(db, category_id=category_id)
     context = {
-        "request": request,
         "current_user": current_user,
         "categories": categories,
         "documents": documents,
         "selected_category_id": category_id,
     }
-    # Если запрос пришёл от HTMX (клик по фильтру категории), отдаём только кусок списка
-    if request.headers.get("HX-Request"):
-        return templates.TemplateResponse("documents/partials/list.html", context)
 
+    # HTMX-запрос (клик по фильтру категории) — отдаём только кусок списка
+    if request.headers.get("HX-Request"):
+        return templates.TemplateResponse(
+            request=request,
+            name="documents/partials/list.html",
+            context=context,
+        )
 
     return templates.TemplateResponse(
-    request=request,
-    name="documents/index.html",
-    context=context,
-)
+        request=request,
+        name="documents/index.html",
+        context=context,
+    )
 
 
 @router.get("/{doc_id}", response_class=HTMLResponse)
@@ -56,9 +59,9 @@ def document_detail(
         raise HTTPException(status_code=404, detail="Документ не найден")
 
     return templates.TemplateResponse(
-        "documents/detail.html",
-        {
-            "request": request,
+        request=request,
+        name="documents/detail.html",
+        context={
             "current_user": current_user,
             "doc": doc,
         },
